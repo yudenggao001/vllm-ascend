@@ -8,7 +8,8 @@ from pathlib import Path
 import torch
 import torch.distributed as dist
 import torch.multiprocessing as mp
-from infer_turbo.quant_allreduce import MAX_CODE, quantized_tp2_sum_
+from infer_turbo.distributed.device_communicators.quant_allreduce import MAX_CODE, quantized_tp2_sum_
+from infer_turbo.platform import BASE_COMMUNICATOR, TURBO_COMMUNICATOR
 
 
 def run_rank(rank, rendezvous):
@@ -52,6 +53,14 @@ class TestTurboWheel(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             rendezvous = (Path(directory) / "store").as_uri()
             mp.spawn(run_rank, args=(rendezvous,), nprocs=2, join=True)
+
+    def test_installed_layout(self):
+        files = {str(path).replace("\\", "/") for path in distribution("infer_turbo").files}
+        upstream_module = BASE_COMMUNICATOR.rsplit(".", 1)[0].removeprefix("vllm_ascend.")
+        turbo_module = TURBO_COMMUNICATOR.rsplit(".", 1)[0].removeprefix("infer_turbo.")
+        self.assertEqual(upstream_module, turbo_module)
+        self.assertIn("infer_turbo/" + turbo_module.replace(".", "/") + ".py", files)
+        self.assertFalse(any(path.startswith("vllm_ascend/") for path in files))
 
 
 if __name__ == "__main__":

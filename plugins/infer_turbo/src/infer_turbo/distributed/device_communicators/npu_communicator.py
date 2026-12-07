@@ -3,7 +3,7 @@ import torch
 from vllm.config import get_current_vllm_config_or_none
 from vllm.logger import init_logger
 
-from infer_turbo.quant_allreduce import MIN_NUMEL, TP_SIZE, quantized_tp2_sum_
+from infer_turbo.distributed.device_communicators.quant_allreduce import MIN_NUMEL, TP_SIZE, quantized_tp2_sum_
 from vllm_ascend.device.device_config import get_ascend_device_type
 from vllm_ascend.device.hardware import AscendDeviceType
 from vllm_ascend.distributed.device_communicators.npu_communicator import NPUCommunicator

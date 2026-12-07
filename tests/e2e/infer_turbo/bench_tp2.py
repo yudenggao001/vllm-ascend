@@ -7,8 +7,8 @@ from time import perf_counter
 import torch
 import torch.distributed as dist
 import torch_npu  # noqa: F401
-from infer_turbo.plugin import TURBO_COMMUNICATOR
-from infer_turbo.quant_allreduce import MIN_NUMEL, TP_SIZE, quantized_tp2_sum_
+from infer_turbo.distributed.device_communicators.quant_allreduce import MIN_NUMEL, TP_SIZE, quantized_tp2_sum_
+from infer_turbo.platform import TURBO_COMMUNICATOR
 from vllm.plugins import load_general_plugins
 
 from vllm_ascend.platform import NPUPlatform
