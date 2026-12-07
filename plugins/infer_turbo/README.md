@@ -8,10 +8,10 @@
 | --- | --- | --- |
 | 两者均为 0.30.0 | **0.1.1** | **[infer_turbo-0.1.1-py3-none-any.whl](https://github.com/yudenggao001/vllm-ascend/releases/download/infer-turbo-v0.1.1/infer_turbo-0.1.1-py3-none-any.whl)** |
 
-点击文件名即可下载。在运行 vLLM 的 Python 环境中执行：
+点击文件名下载 wheel，激活运行 vLLM 的 Python 环境，然后在下载目录执行：
 
 ```bash
-python -m pip install --no-index ./infer_turbo-0.1.1-py3-none-any.whl
+pip install infer_turbo-0.1.1-py3-none-any.whl
 ```
 
 该版本的下载页列出了 wheel 文件、SHA-256 和 CI 验证记录。多节点安装与回滚见第 5 节。[查看 0.1.1 下载页](https://github.com/yudenggao001/vllm-ascend/releases/tag/infer-turbo-v0.1.1)
@@ -96,7 +96,7 @@ git push -u origin feat/quant-allreduce
 ```bash
 python -m pip show vllm vllm-ascend
 # 确认两者均为 0.30.0 后安装本地 wheel
-python -m pip install --no-index ./infer_turbo-0.1.1-py3-none-any.whl
+pip install infer_turbo-0.1.1-py3-none-any.whl
 python -m pip check
 python -m pip show infer_turbo
 ```

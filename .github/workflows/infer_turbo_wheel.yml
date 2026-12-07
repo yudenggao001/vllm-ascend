@@ -105,7 +105,7 @@ jobs:
             echo "**[下载 $wheel]($download)**"
             echo
             echo '~~~bash'
-            echo "python -m pip install --no-index ./$wheel"
+            echo "pip install $wheel"
             echo '~~~'
             echo
             echo "SHA-256：\`$checksum\`"
