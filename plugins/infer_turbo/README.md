@@ -87,7 +87,7 @@ git push -u origin feat/quant-allreduce
 
 **给开发者。** 要验证 PR 或某次合入的特定提交，打开 [infer_turbo wheel 工作流](https://github.com/yudenggao001/vllm-ascend/actions/workflows/infer_turbo_wheel.yml)，选择对应分支和提交 SHA 的成功运行，在摘要的 **下载本次构建** 中点击带完整文件名的链接。这里下载的是 ZIP，解压得到 wheel。产物名包含插件版本和目标 vLLM Ascend 版本；同版本的不同提交以运行记录区分。
 
-**给维护者。** 发布新版本时，在同一个 PR 中更新 `pyproject.toml` 的 `version`，并同步更新[仓库首页](../../README.md)和本指南的推荐下载信息（版本、文件名、标签链接）。团队分支的 `push` 通过 CPU 测试后，工作流将本次测试的 wheel 原样上传到 `infer-turbo-v<版本>` 的 GitHub Release。已发布版本保留首次发布的文件，后续同版本构建可从 Actions 获取。PR 构建仅提供 Actions 产物。
+**给维护者。** 发布新版本时，在同一个 PR 中更新 `pyproject.toml` 的 `version` 和本指南的推荐下载信息（版本、文件名、标签链接）。团队分支的 `push` 通过 CPU 测试后，工作流将本次测试的 wheel 原样上传到 `infer-turbo-v<版本>` 的 GitHub Release。已发布版本保留首次发布的文件，后续同版本构建可从 Actions 获取。PR 构建仅提供 Actions 产物。
 
 ## 5. 在已有 vLLM Ascend 0.30.0 的环境中安装
 
