@@ -13,6 +13,5 @@ dependencies = ["vllm==0.30.0", "vllm-ascend==0.30.0"]
 [project.entry-points."vllm.general_plugins"]
 infer_turbo = "infer_turbo.plugin:register"
 
-[tool.setuptools.packages.find]
-where = ["src"]
-include = ["infer_turbo*"]
+[tool.setuptools.package-dir]
+infer_turbo = "src"

@@ -37,16 +37,16 @@ git switch --no-track -c feat/quant-allreduce team/infer_turbo
 
 ## 2. 以 AllReduce 量化为例新增优化
 
-**用相对路径定位上游源码。** 团队增量代码统一放在 `plugins/infer_turbo/src/infer_turbo/`。适配上游文件时，把路径前缀 `vllm_ascend/` 换成这个目录，保留其余目录与文件名。例如，上游通信器和 Turbo 子类都位于 `distributed/device_communicators/npu_communicator.py`。Turbo 通过继承和插件注册接入，用户安装的官方 Python 文件保持原样。
+**用相对路径定位上游源码。** 团队增量代码统一放在 `plugins/infer_turbo/src/`。适配上游文件时，把路径前缀 `vllm_ascend/` 换成这个目录，保留其余目录与文件名。例如，上游通信器和 Turbo 子类都位于 `distributed/device_communicators/npu_communicator.py`。Turbo 通过继承和插件注册接入，用户安装的官方 Python 文件保持原样。
 
 | 上游接入位置 | 对应的 Turbo 文件 | 职责 |
 | --- | --- | --- |
-| [平台选择通信器](../../vllm_ascend/platform.py) | [platform.py](src/infer_turbo/platform.py) | 适配 `NPUPlatform.get_device_communicator_cls()`，返回 Turbo 子类路径。 |
-| [NPU 通信器](../../vllm_ascend/distributed/device_communicators/npu_communicator.py) | [distributed/device_communicators/npu_communicator.py](src/infer_turbo/distributed/device_communicators/npu_communicator.py) | `TurboNPUCommunicator` 继承上游类，在 `all_reduce()` 选择量化或原有路径。 |
-| 上述通信器使用的新增算法 | [distributed/device_communicators/quant_allreduce.py](src/infer_turbo/distributed/device_communicators/quant_allreduce.py) | Turbo 专有辅助模块，与调用方放在同一目录。两端共享量化尺度，先限制每个 rank 的编码范围，再执行 INT8 SUM；非有限值触发 BF16 回退。 |
+| [平台选择通信器](../../vllm_ascend/platform.py) | [platform.py](src/platform.py) | 适配 `NPUPlatform.get_device_communicator_cls()`，返回 Turbo 子类路径。 |
+| [NPU 通信器](../../vllm_ascend/distributed/device_communicators/npu_communicator.py) | [distributed/device_communicators/npu_communicator.py](src/distributed/device_communicators/npu_communicator.py) | `TurboNPUCommunicator` 继承上游类，在 `all_reduce()` 选择量化或原有路径。 |
+| 上述通信器使用的新增算法 | [distributed/device_communicators/quant_allreduce.py](src/distributed/device_communicators/quant_allreduce.py) | Turbo 专有辅助模块，与调用方放在同一目录。两端共享量化尺度，先限制每个 rank 的编码范围，再执行 INT8 SUM；非有限值触发 BF16 回退。 |
 
 开发下一项优化时，先定位目标调用点，再在对应相对路径添加适配代码。新增辅助函数就近放在所属模块。若两个优化共用同一个通信器入口，应在已有适配器中明确两者的选择顺序。
-插件自身的注册入口保留在 [plugin.py](src/infer_turbo/plugin.py)，由 [pyproject.toml](pyproject.toml) 声明为 `infer_turbo.plugin:register`。构建配置只收集 `infer_turbo` 包；根目录的 `vllm_ascend/` 供开发时对照。提交特性时在 [tests/ut/infer_turbo](../../tests/ut/infer_turbo/test_quant_allreduce.py) 添加覆盖该路径的测试。
+插件自身的注册入口保留在 [plugin.py](src/plugin.py)，由 [pyproject.toml](pyproject.toml) 声明为 `infer_turbo.plugin:register`。打包时，setuptools 将 `src/` 映射为 Python 包 `infer_turbo`，其子目录沿用同一导入前缀；根目录的 `vllm_ascend/` 供开发时对照。提交特性时在 [tests/ut/infer_turbo](../../tests/ut/infer_turbo/test_quant_allreduce.py) 添加覆盖该路径的测试。
 
 当前示例面向 Atlas A2 的普通 TP 通信器，需要 TP=2、`--enforce-eager`，且输入为至少二维、元素数 ≥ 8,388,608 的 NPU BF16 张量（16 MiB 起）。阈值是示例参数。融合 MatMul/AllReduce 或直接调用 HCCL 的路径会绕过该通信器。量化有数值误差，额外的 MAX、转换和同步都会影响性能。
 
@@ -87,7 +87,7 @@ git push -u origin feat/quant-allreduce
 
 **给开发者。** 要验证 PR 或某次合入的特定提交，打开 [infer_turbo wheel 工作流](https://github.com/yudenggao001/vllm-ascend/actions/workflows/infer_turbo_wheel.yml)，选择对应分支和提交 SHA 的成功运行，在摘要的 **下载本次构建** 中点击带完整文件名的链接。这里下载的是 ZIP，解压得到 wheel。产物名包含插件版本和目标 vLLM Ascend 版本；同版本的不同提交以运行记录区分。
 
-**给维护者。** 发布新版本时，在同一个 PR 中更新 `pyproject.toml` 的 `version` 和文首推荐下载行（版本、文件名、标签链接）。团队分支的 `push` 通过 CPU 测试后，工作流将本次测试的 wheel 原样上传到 `infer-turbo-v<版本>` 的 GitHub Release。已发布版本保留首次发布的文件，后续同版本构建可从 Actions 获取。PR 构建仅提供 Actions 产物。
+**给维护者。** 发布新版本时，在同一个 PR 中更新 `pyproject.toml` 的 `version`，并同步更新[仓库首页](../../README.md)和本指南的推荐下载信息（版本、文件名、标签链接）。团队分支的 `push` 通过 CPU 测试后，工作流将本次测试的 wheel 原样上传到 `infer-turbo-v<版本>` 的 GitHub Release。已发布版本保留首次发布的文件，后续同版本构建可从 Actions 获取。PR 构建仅提供 Actions 产物。
 
 ## 5. 在已有 vLLM Ascend 0.30.0 的环境中安装
 
